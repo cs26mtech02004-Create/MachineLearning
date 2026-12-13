@@ -1,4 +1,3 @@
-"# MachineLearning" 
 Problem statement:
 Detect fraudulent transactions using 
 1. BiGAN
