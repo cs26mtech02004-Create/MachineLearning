@@ -1,11 +1,19 @@
-Problem statement:
-Detect fraudulent transactions using 
-1. BiGAN
-2 AnoGAN
+About the Project:
 
-1. Unsupervised Learning on Normal Data Only Instead of trying to learn what fraud looks like, the script frames fraud detection as unsupervised anomaly detection. Both models are trained exclusively on normal transactions (Class == 0) to learn the underlying distribution (manifold) of legitimate behavior. When a fraudulent transaction appears at test time, it falls outside this learned manifold, causing the model to reconstruct it poorly and assign it a high anomaly score.
-2. Outlier-Resistant Preprocessing (RobustScaler)To fix the feature scale mismatch without being distorted by extreme transaction amounts, Time and Amount are scaled using RobustScaler. Because it scales using the median and interquartile range (IQR) rather than the mean and standard deviation, it keeps all 30 features on a comparable scale while remaining resistant to outliers.
-3. Two GAN Architectures (AnoGAN and BiGAN)The script compares two generative techniques to compute anomaly scores:AnoGAN (Iterative Reconstruction): Trains a standard Generator (G) and Discriminator (D) on normal data. At test time, it searches for a latent vector $z$ via 100 steps of backpropagation that best reconstructs the transaction x. It scores fraud by combining residual loss  and feature-space discrimination loss. This is flexible and requires no encoder, but is slow at scale.BiGAN (Fast Bidirectional Reconstruction): Solves AnoGAN's speed bottleneck by adding an Encoder (E) alongside G and D. The Discriminator evaluates joint pairs—(x_real, E(x_real)) vs. (G(z), z)—forcing E and G to become approximate inverses. At test time, a transaction is encoded and reconstructed in a single forward pass ($A(x) = \Vert{}x - G(E(x))\Vert{}_1$), making it fast enough for production.   
+
+
+Credit card fraud detection is a challenging real-world machine learning problem due to extreme class imbalance (only ~0.17% of transactions are fraudulent) and the high cost of acquiring labeled fraud data, which often fails to capture evolving fraud patterns. 
+
+This project implements and compares two unsupervised anomaly detection models based on Generative Adversarial Networks—AnoGAN and BiGAN—using the Kaggle Credit Card Fraud Detection dataset. Rather than training a supervised classifier on scarce fraud examples, both models are trained exclusively on normal transactions (Class = 0) to learn the underlying distribution of legitimate behavior. At inference time, fraudulent transactions deviate from this learned manifold and receive high reconstruction/anomaly scores.   Key HighlightsOutlier-Resistant Preprocessing: Scales Time and Amount using RobustScaler (median and IQR) to match the PCA-transformed V1–V28 features without being skewed by extreme transaction amounts.
+
+
+AnoGAN (Iterative Search): Uses a standard Generator and Discriminator trained on normal data; at test time, iteratively optimizes a latent vector z to minimize combined residual and feature-space discrimination loss. 
+
+BiGAN (Fast Inference): Introduces an Encoder alongside the Generator and Discriminator to learn a bidirectional mapping, enabling fraud scoring in a single forward pass—making it far faster and more practical for real-time screening.
+
+Imbalance-Aware Evaluation: Selects the optimal anomaly threshold by maximizing the F1-score on the Precision-Recall curve and benchmarks both models across Precision, Recall, F1-Score, ROC-AUC, AUPRC, and confusion matrices.         
+
+
 
 google drive link of data : https://drive.google.com/file/d/1zaHxAC_DIQcX4fmy3sKigaSNYr1jDOzQ/view?usp=sharing 
 
